@@ -14,131 +14,188 @@ import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.contrib.RecyclerViewActions
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.rules.ActivityScenarioRule
-import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.kaspersky.components.alluresupport.withForcedAllureSupport
+import com.kaspersky.kaspresso.kaspresso.Kaspresso
+import com.kaspersky.kaspresso.testcases.api.testcase.TestCase
 import org.hamcrest.Matcher
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.not
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
-import androidx.test.espresso.matcher.ViewMatchers.isRoot
+import com.google.android.material.tabs.TabLayout
 
-@RunWith(AndroidJUnit4::class)
-class PokedexInstrumentedTest {
+class PokedexInstrumentedTest : TestCase(
+    kaspressoBuilder = Kaspresso.Builder.withForcedAllureSupport()
+) {
 
     @get:Rule
     val activityRule = ActivityScenarioRule(MainActivity::class.java)
 
     @Test
-    fun homeScreenShowsMainContent() {
+    fun checkHomeScreen() = run {
+        step("Check home screen") {
+            waitUntilDisplayed(R.id.container)
+            waitUntilDisplayed(R.id.search_title)
+            waitUntilDisplayed(R.id.search_text)
+            waitUntilDisplayed(R.id.recyclerViewMenu)
 
-        waitUntilDisplayed(R.id.container)
-        waitUntilDisplayed(R.id.search_title)
-        waitUntilDisplayed(R.id.search_text)
-        waitUntilDisplayed(R.id.recyclerViewMenu)
-
-        onView(withId(R.id.container))
-            .check(matches(isDisplayed()))
-
-        onView(withId(R.id.search_title))
-            .check(matches(isDisplayed()))
-
-        onView(withId(R.id.search_text))
-            .check(matches(isDisplayed()))
-
-        onView(withId(R.id.recyclerViewMenu))
-            .check(matches(isDisplayed()))
-
-        onView(withId(R.id.recyclerViewMenu))
-            .check(hasAtLeastItems(1))
+            onView(withId(R.id.container)).check(matches(isDisplayed()))
+            onView(withId(R.id.search_title)).check(matches(isDisplayed()))
+            onView(withId(R.id.search_text)).check(matches(isDisplayed()))
+            onView(withId(R.id.recyclerViewMenu)).check(matches(isDisplayed()))
+            onView(withId(R.id.recyclerViewMenu)).check(hasItems())
+        }
     }
 
     @Test
-    fun pokedexScreenShowsPokemonList() {
+    fun checkPokemonList() = run {
+        step("Open pokedex") {
+            openPokedex()
+        }
 
-        openPokedexScreen()
+        step("Check pokemon list") {
+            waitUntilDisplayed(R.id.toolbar)
+            waitUntilDisplayed(R.id.recyclerView)
+            waitUntilRecyclerHasItems(R.id.recyclerView)
 
-        waitUntilDisplayed(R.id.toolbar)
-        waitUntilDisplayed(R.id.recyclerView)
-        waitUntilRecyclerHasItems(R.id.recyclerView)
-
-        onView(withId(R.id.toolbar))
-            .check(matches(isDisplayed()))
-
-        onView(withId(R.id.recyclerView))
-            .check(matches(isDisplayed()))
-
-        onView(withId(R.id.recyclerView))
-            .check(hasAtLeastItems(1))
+            onView(withId(R.id.toolbar)).check(matches(isDisplayed()))
+            onView(withId(R.id.recyclerView)).check(matches(isDisplayed()))
+            onView(withId(R.id.recyclerView)).check(hasItems())
+        }
     }
 
     @Test
-    fun pokemonDetailsScreenShowsPokemonInfo() {
+    fun checkPokemonDetails() = run {
+        step("Open pokedex") {
+            openPokedex()
+        }
 
-        openPokedexScreen()
+        step("Open first pokemon") {
+            waitUntilRecyclerHasItems(R.id.recyclerView)
 
-        waitUntilRecyclerHasItems(R.id.recyclerView)
-
-        onView(withId(R.id.recyclerView))
-            .perform(
-                RecyclerViewActions.actionOnItemAtPosition<RecyclerView.ViewHolder>(
-                    0,
-                    click()
+            onView(withId(R.id.recyclerView))
+                .perform(
+                    RecyclerViewActions.actionOnItemAtPosition<RecyclerView.ViewHolder>(
+                        0,
+                        click()
+                    )
                 )
-            )
+        }
 
-        waitUntilDisplayed(R.id.textViewName)
-        waitUntilDisplayed(R.id.textViewID)
-        waitUntilDisplayed(R.id.tabs)
-        waitUntilDisplayed(R.id.viewPager)
+        step("Check pokemon details") {
+            waitUntilDisplayed(R.id.textViewName)
+            waitUntilDisplayed(R.id.textViewID)
+            waitUntilDisplayed(R.id.tabs)
+            waitUntilDisplayed(R.id.viewPager)
 
-        onView(withId(R.id.textViewName))
-            .check(matches(isDisplayed()))
+            onView(withId(R.id.textViewName)).check(matches(isDisplayed()))
+            onView(withId(R.id.textViewName)).check(matches(not(withText(""))))
 
-        onView(withId(R.id.textViewName))
-            .check(matches(not(withText(""))))
+            onView(withId(R.id.textViewID)).check(matches(isDisplayed()))
+            onView(withId(R.id.textViewID)).check(matches(not(withText(""))))
 
-        onView(withId(R.id.textViewID))
-            .check(matches(isDisplayed()))
-
-        onView(withId(R.id.textViewID))
-            .check(matches(not(withText(""))))
-
-        onView(withId(R.id.tabs))
-            .check(matches(isDisplayed()))
-
-        onView(withId(R.id.viewPager))
-            .check(matches(isDisplayed()))
+            onView(withId(R.id.tabs)).check(matches(isDisplayed()))
+            onView(withId(R.id.viewPager)).check(matches(isDisplayed()))
+        }
     }
 
     @Test
-    fun appReturnsToHomeScreenAfterBackFromPokedex() {
+    fun checkBackNavigation() = run {
+        step("Open pokedex") {
+            openPokedex()
+        }
 
-        openPokedexScreen()
+        step("Go back to home screen") {
+            waitUntilDisplayed(R.id.recyclerView)
 
-        waitUntilDisplayed(R.id.recyclerView)
+            pressBack()
 
-        pressBack()
+            waitUntilDisplayed(R.id.search_title)
+            waitUntilDisplayed(R.id.recyclerViewMenu)
 
-        waitUntilDisplayed(R.id.search_title)
-        waitUntilDisplayed(R.id.recyclerViewMenu)
-
-        onView(withId(R.id.search_title))
-            .check(matches(isDisplayed()))
-
-        onView(withId(R.id.recyclerViewMenu))
-            .check(matches(isDisplayed()))
-
-        onView(withId(R.id.recyclerViewMenu))
-            .check(hasAtLeastItems(1))
+            onView(withId(R.id.search_title)).check(matches(isDisplayed()))
+            onView(withId(R.id.recyclerViewMenu)).check(matches(isDisplayed()))
+            onView(withId(R.id.recyclerViewMenu)).check(hasItems())
+        }
     }
 
-    private fun openPokedexScreen() {
+    @Test
+    fun checkNewsList() = run {
+        step("Check news list") {
+            waitUntilDisplayed(R.id.recyclerViewNews)
+            waitUntilRecyclerHasItems(R.id.recyclerViewNews)
 
+            onView(withId(R.id.recyclerViewNews))
+                .check(matches(isDisplayed()))
+
+            onView(withId(R.id.recyclerViewNews))
+                .check(hasItems())
+        }
+    }
+
+    @Test
+    fun checkOpenNewsDetails() = run {
+        step("Open first news") {
+            waitUntilDisplayed(R.id.recyclerViewNews)
+            waitUntilRecyclerHasItems(R.id.recyclerViewNews)
+
+            onView(withId(R.id.recyclerViewNews))
+                .perform(
+                    RecyclerViewActions.actionOnItemAtPosition<RecyclerView.ViewHolder>(
+                        0,
+                        click()
+                    )
+                )
+        }
+
+        step("Check app is still opened") {
+            waitUntilDisplayed(R.id.container)
+
+            onView(withId(R.id.container))
+                .check(matches(isDisplayed()))
+        }
+    }
+
+    @Test
+    fun checkPokemonTabs() = run {
+        step("Open pokemon details") {
+            openPokedex()
+
+            waitUntilRecyclerHasItems(R.id.recyclerView)
+
+            onView(withId(R.id.recyclerView))
+                .perform(
+                    RecyclerViewActions.actionOnItemAtPosition<RecyclerView.ViewHolder>(
+                        0,
+                        click()
+                    )
+                )
+
+            waitUntilDisplayed(R.id.tabs)
+            waitUntilDisplayed(R.id.viewPager)
+        }
+
+        step("Switch tabs") {
+            onView(withId(R.id.tabs))
+                .perform(selectTabAtPosition(1))
+
+            onView(withId(R.id.viewPager))
+                .check(matches(isDisplayed()))
+
+            onView(withId(R.id.tabs))
+                .perform(selectTabAtPosition(2))
+
+            onView(withId(R.id.viewPager))
+                .check(matches(isDisplayed()))
+        }
+    }
+
+    private fun openPokedex() {
         waitUntilDisplayed(R.id.recyclerViewMenu)
         waitUntilRecyclerHasItems(R.id.recyclerViewMenu)
 
@@ -171,7 +228,6 @@ class PokedexInstrumentedTest {
         viewMatcher: Matcher<View>,
         timeoutMs: Long
     ): ViewAction {
-
         return object : ViewAction {
 
             override fun getConstraints(): Matcher<View> {
@@ -179,30 +235,23 @@ class PokedexInstrumentedTest {
             }
 
             override fun getDescription(): String {
-                return "Wait until view is displayed"
+                return "Wait for view"
             }
 
             override fun perform(
                 uiController: UiController,
                 view: View
             ) {
-
-                val startTime = System.currentTimeMillis()
-                val endTime = startTime + timeoutMs
+                val endTime = System.currentTimeMillis() + timeoutMs
 
                 do {
-
-                    val matchedView = findView(
-                        view.rootView,
-                        viewMatcher
-                    )
+                    val matchedView = findView(view.rootView, viewMatcher)
 
                     if (matchedView != null && matchedView.isShown) {
                         return
                     }
 
                     uiController.loopMainThreadForAtLeast(100)
-
                 } while (System.currentTimeMillis() < endTime)
 
                 throw PerformException.Builder()
@@ -217,7 +266,6 @@ class PokedexInstrumentedTest {
         viewId: Int,
         timeoutMs: Long
     ): ViewAction {
-
         return object : ViewAction {
 
             override fun getConstraints(): Matcher<View> {
@@ -225,19 +273,16 @@ class PokedexInstrumentedTest {
             }
 
             override fun getDescription(): String {
-                return "Wait until RecyclerView has items"
+                return "Wait for RecyclerView items"
             }
 
             override fun perform(
                 uiController: UiController,
                 view: View
             ) {
-
-                val startTime = System.currentTimeMillis()
-                val endTime = startTime + timeoutMs
+                val endTime = System.currentTimeMillis() + timeoutMs
 
                 do {
-
                     val recyclerView = findView(
                         view.rootView,
                         allOf(
@@ -251,7 +296,6 @@ class PokedexInstrumentedTest {
                     }
 
                     uiController.loopMainThreadForAtLeast(100)
-
                 } while (System.currentTimeMillis() < endTime)
 
                 throw PerformException.Builder()
@@ -262,32 +306,55 @@ class PokedexInstrumentedTest {
         }
     }
 
-    private fun hasAtLeastItems(
-        expectedCount: Int
-    ): ViewAssertion {
-
+    private fun hasItems(): ViewAssertion {
         return ViewAssertion { view, noViewFoundException ->
-
             if (noViewFoundException != null) {
                 throw noViewFoundException
             }
 
             val recyclerView = view as RecyclerView
-
-            val actualCount = recyclerView.adapter?.itemCount ?: 0
+            val itemCount = recyclerView.adapter?.itemCount ?: 0
 
             assertTrue(
-                "Expected at least $expectedCount items, but found $actualCount",
-                actualCount >= expectedCount
+                "RecyclerView is empty",
+                itemCount > 0
             )
         }
     }
 
+    private fun selectTabAtPosition(position: Int): ViewAction {
+        return object : ViewAction {
+
+            override fun getConstraints(): Matcher<View> {
+                return isAssignableFrom(TabLayout::class.java)
+            }
+
+            override fun getDescription(): String {
+                return "Select tab at position $position"
+            }
+
+            override fun perform(
+                uiController: UiController,
+                view: View
+            ) {
+                val tabLayout = view as TabLayout
+                val tab = tabLayout.getTabAt(position)
+
+                assertTrue(
+                    "Tab with position $position was not found",
+                    tab != null
+                )
+
+                tab?.select()
+
+                uiController.loopMainThreadUntilIdle()
+            }
+        }
+    }
     private fun findView(
         root: View,
         matcher: Matcher<View>
     ): View? {
-
         if (matcher.matches(root)) {
             return root
         }
@@ -297,13 +364,7 @@ class PokedexInstrumentedTest {
         }
 
         for (index in 0 until root.childCount) {
-
-            val child = root.getChildAt(index)
-
-            val result = findView(
-                child,
-                matcher
-            )
+            val result = findView(root.getChildAt(index), matcher)
 
             if (result != null) {
                 return result

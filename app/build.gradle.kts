@@ -17,7 +17,8 @@ android {
         targetSdk = 33
         versionCode = 1
         versionName = "1.0"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        testInstrumentationRunner = "com.kaspersky.kaspresso.runner.KaspressoRunner"
     }
     buildTypes {
         getByName("release") {
@@ -83,17 +84,25 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
     testImplementation("io.qameta.allure:allure-junit4:2.24.0")
 
-    // Instrumented tests
-    androidTestImplementation("androidx.test:core:1.4.0")
-    androidTestImplementation("androidx.test.ext:junit:1.1.3")
-    androidTestImplementation("androidx.test:runner:1.4.0")
-    androidTestImplementation("androidx.test:rules:1.4.0")
-    androidTestImplementation("androidx.test.espresso:espresso-core:3.4.0")
-    androidTestImplementation("androidx.test.espresso:espresso-contrib:3.4.0")
+// Instrumented tests
+    androidTestImplementation("androidx.test:core:1.5.0")
+    androidTestImplementation("androidx.test.ext:junit:1.1.5")
+    androidTestImplementation("androidx.test:runner:1.5.2")
+    androidTestImplementation("androidx.test:rules:1.5.0")
+
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
+    androidTestImplementation("androidx.test.espresso:espresso-contrib:3.5.1")
     androidTestImplementation("androidx.navigation:navigation-testing:2.5.3")
+
     androidTestImplementation("io.mockk:mockk-android:1.12.4")
 
-    debugImplementation("androidx.fragment:fragment-testing:1.5.5")
+    androidTestImplementation("com.kaspersky.android-components:kaspresso:1.5.4")
+    androidTestImplementation("com.kaspersky.android-components:kaspresso-allure-support:1.5.4")
+
+
+
+     debugImplementation("androidx.fragment:fragment-testing:1.5.5")
+    androidTestImplementation("androidx.navigation:navigation-testing:2.5.3")
 }
 
 allure {
@@ -104,4 +113,53 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
     kotlinOptions {
         jvmTarget = "11"
     }
+}
+
+configurations.all {
+    resolutionStrategy {
+        force("androidx.test:core:1.5.0")
+        force("androidx.test.ext:junit:1.1.5")
+        force("androidx.test:runner:1.5.2")
+        force("androidx.test:rules:1.5.0")
+        force("androidx.test.espresso:espresso-core:3.5.1")
+        force("androidx.test.espresso:espresso-contrib:3.5.1")
+        force("androidx.test.espresso:espresso-intents:3.5.1")
+    }
+}
+
+tasks.register<Exec>("pullAllureResults") {
+    group = "verification"
+    dependsOn("connectedDebugAndroidTest")
+
+    doFirst {
+        val resultsDir = rootProject.layout.buildDirectory.dir("allure-results").get().asFile
+        if (resultsDir.exists()) resultsDir.deleteRecursively()
+        resultsDir.mkdirs()
+    }
+
+    commandLine(
+        "sh",
+        "-c",
+        """
+        if adb shell '[ -d /storage/emulated/0/Documents/allure-results ]'; then
+          adb pull /storage/emulated/0/Documents/allure-results/. ${rootProject.layout.buildDirectory.dir("allure-results").get().asFile.absolutePath}
+        else
+          echo "No Allure results found on device"
+        fi
+        """.trimIndent()
+    )
+}
+
+tasks.register<Exec>("generateAllureReport") {
+    group = "verification"
+    dependsOn("pullAllureResults")
+
+    commandLine(
+        "allure",
+        "generate",
+        rootProject.layout.buildDirectory.dir("allure-results").get().asFile.absolutePath,
+        "--clean",
+        "-o",
+        rootProject.layout.buildDirectory.dir("reports/allure-report").get().asFile.absolutePath
+    )
 }
